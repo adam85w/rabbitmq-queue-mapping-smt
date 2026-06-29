@@ -1,0 +1,28 @@
+{
+  "name": "articles_source_connector",
+  "config": {
+    "connector.class": "io.confluent.connect.rabbitmq.RabbitMQSourceConnector",
+    "key.converter": "org.apache.kafka.connect.storage.StringConverter",
+    "value.converter": "io.confluent.connect.avro.AvroConverter",
+    "header.converter": "org.apache.kafka.connect.storage.StringConverter",
+    "transforms": "ParseJson, QueueMapping, SetMetadata",
+    "transforms.ParseJson.type": "com.github.jcustenborder.kafka.connect.json.FromJson$Value",
+    "transforms.ParseJson.json.schema.inline": "{\"type\":\"object\",\"properties\":{\"title\":{\"type\":\"string\"},\"content\":{\"type\":\"string\"}}}",
+    "transforms.ParseJson.json.schema.location": "Inline",
+    "transforms.QueueMapping.type": "net.adam85w.kafka.connect.smt.RabbitMQQueueMapper",
+    "transforms.QueueMapping.queue.mapping.field": "type",
+    "transforms.QueueMapping.queue.mapping.map": "articles.free:free,articles.premium:premium",
+    "transforms.QueueMapping.queue.mapping.default": "UNKNOWN",
+    "transforms.SetMetadata.type": "org.apache.kafka.connect.transforms.SetSchemaMetadata$Value",
+    "transforms.SetMetadata.schema.name": "net.adam85w.rabbit2kafka_migration.Article",
+    "rabbitmq.host": "rabbitmq",
+    "rabbitmq.username": "guest",
+    "rabbitmq.password": "guest",
+    "rabbitmq.virtual.host": "/",
+    "rabbitmq.port": "5672",
+    "kafka.topic": "articles",
+    "rabbitmq.queue": "articles.free, articles.premium",
+    "header.converter.converter.type": "AVRO",
+    "value.converter.schema.registry.url": "http://schema-registry:8081"
+  }
+}

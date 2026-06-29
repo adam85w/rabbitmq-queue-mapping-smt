@@ -1,0 +1,25 @@
+@startuml
+!include <C4/C4_Container>
+AddElementTag("migrator", $bgColor="#d35400", $fontColor="#ffffff", $borderColor="#a04000")
+
+title RabbitMQ to Confluent Platform Migration with custom SMT
+
+System_Boundary(rabbitmq_sys, "RabbitMQ") {
+    ContainerQueue(free_queue, "free_articles", "RabbitMQ Queue", "Stores public article messages in JSON format")
+    ContainerQueue(premium_queue, "premium_articles", "RabbitMQ Queue", "Stores premium/subscription article messages in JSON format")
+}
+
+System_Boundary(confluent_sys, "Confluent Platform") {
+    Container(connector, "Source RabbitMQ Connector", "Kafka Connect", "Reads from both queues, applies SMT to unify target topic", $tags="migrator")
+    Container(kafka_topic, "articles", "Kafka Topic", "Unified topic receiving all migrated messages (Free + Premium)")
+    Container(schema_registry, "Schema Registry", "Avro Schema", "Stores and serves Avro schemas")
+}
+
+' Message flow and relationships
+Rel(connector, free_queue, "Polls JSON messages from", "AMQP")
+Rel(connector, premium_queue, "Polls JSON messages from", "AMQP")
+
+Rel(connector, kafka_topic, "Rewrites target to single topic via SMT & produces to", "Kafka Protocol")
+Rel(connector, schema_registry, "Registers/Validates Avro schema", "HTTP/REST")
+
+@enduml

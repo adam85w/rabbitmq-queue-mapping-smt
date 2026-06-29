@@ -1,0 +1,8 @@
+{
+  "properties": {
+    "message_id": "123" 
+  },
+  "routing_key": "articles.free",
+  "payload": "{\"title\": \"RabbitMQ to Kafka migration\",\"content\": \"The process works fine, but it's easier using the Confluent Platform.\"}",
+  "payload_encoding": "string"
+}
